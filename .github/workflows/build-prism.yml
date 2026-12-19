@@ -47,10 +47,10 @@ jobs:
         run: yes | sdkmanager --licenses || true
 
       # Required SDK, NDK and CMake versions
+ 
       - name: Install Android components
         run: |
-          sdkmanager --install \
-            "platforms;android-37" \
+          sdkmanager --channel=3 --install \            "platforms;android-37.0" \
             "build-tools;36.0.0" \
             "ndk;29.0.14206865" \
             "cmake;4.0.0"
