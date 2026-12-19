@@ -16,7 +16,7 @@ steps:
 
 \- name: Set up Android SDK uses: android-actions/setup-android@v4
 
-\- name: Install Android components run: | yes | sdkmanager --licenses sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.0.0"
+\- name: Install Android components run: | sdkmanager --licenses sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.0.0"
 
 \- name: Prepare API_KEYS env: APP_ID: $ APP_HASH: $ SIGNING_KEY_PASSWORD: $ SIGNING_KEY_ALIAS: $ SIGNING_KEY_STORE_PASSWORD: $ run: | set -euo pipefail
 
