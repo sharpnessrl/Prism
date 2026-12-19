@@ -1,6 +1,6 @@
 name: Build Prism Full
 
-on:
+'on':
 workflow_dispatch:
 
 permissions:
