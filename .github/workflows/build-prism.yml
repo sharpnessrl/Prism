@@ -46,32 +46,13 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "Checking available CMake versions..."
-
-          sdkmanager --list --channel=3 > sdk-packages.txt
-
-          CMAKE_VERSION="$(
-            awk -F'[; |]+' \
-              '/^[[:space:]]*cmake;[4-9][0-9.]*[[:space:]]/ {
-                print $2
-              }' sdk-packages.txt |
-            sort -Vu |
-            tail -n 1
-          )"
-
-          if [ -z "$CMAKE_VERSION" ]; then
-            echo "ERROR: No CMake version >= 4.0.0 found."
-            grep -i cmake sdk-packages.txt || true
-            exit 1
-          fi
-
-          echo "Selected CMake: $CMAKE_VERSION"
+          echo "Installing Android SDK components..."
 
           sdkmanager --channel=3 --install \
-            "platforms;android-37.0" \
+            "platforms;android-37" \
             "build-tools;36.0.0" \
             "ndk;29.0.14206865" \
-            "cmake;$CMAKE_VERSION"
+            "cmake;4.0.0"
 
       - name: Prepare build configuration
         env:
