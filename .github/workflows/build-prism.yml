@@ -42,15 +42,17 @@ jobs:
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses || true
 
-      - name: Install Android components
+        - name: Install Android components
         run: |
-          set -euo pipefail
-          sdkmanager --channel=3 --install \
-            "platforms;android-37.0" \
-            "build-tools;36.0.0" \
-            "ndk;29.0.14206865" \
-            "cmake;4.0.0"
+        set -euo pipefail
 
+   sdkmanager --list --channel=3
+
+    sdkmanager --channel=3 --install \
+      "platforms;android-37.0" \
+      "build-tools;36.0.0" \
+      "ndk;29.0.14206865" \
+      "cmake;3.31.6"
       - name: Prepare build configuration
         env:
           APP_ID: ${{ secrets.APP_ID }}
