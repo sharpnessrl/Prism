@@ -42,17 +42,37 @@ jobs:
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses || true
 
-        - name: Install Android components
+      - name: Install Android components
         run: |
-        set -euo pipefail
+          set -euo pipefail
 
-   sdkmanager --list --channel=3
+          echo "Checking available CMake versions..."
 
-    sdkmanager --channel=3 --install \
-      "platforms;android-37.0" \
-      "build-tools;36.0.0" \
-      "ndk;29.0.14206865" \
-      "cmake;3.31.6"
+          sdkmanager --list --channel=3 > sdk-packages.txt
+
+          CMAKE_VERSION="$(
+            awk -F'[; |]+' \
+              '/^[[:space:]]*cmake;[4-9][0-9.]*[[:space:]]/ {
+                print $2
+              }' sdk-packages.txt |
+            sort -Vu |
+            tail -n 1
+          )"
+
+          if [ -z "$CMAKE_VERSION" ]; then
+            echo "ERROR: No CMake version >= 4.0.0 found."
+            grep -i cmake sdk-packages.txt || true
+            exit 1
+          fi
+
+          echo "Selected CMake: $CMAKE_VERSION"
+
+          sdkmanager --channel=3 --install \
+            "platforms;android-37.0" \
+            "build-tools;36.0.0" \
+            "ndk;29.0.14206865" \
+            "cmake;$CMAKE_VERSION"
+
       - name: Prepare build configuration
         env:
           APP_ID: ${{ secrets.APP_ID }}
@@ -67,6 +87,7 @@ jobs:
           fi
 
           mkdir -p TMessagesProj/config
+
           KEY_PASSWORD="$(openssl rand -hex 24)"
 
           keytool -genkeypair \
@@ -93,7 +114,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
+
           chmod +x ./gradlew
+
           ./gradlew \
             --no-daemon \
             --stacktrace \
@@ -103,6 +127,7 @@ jobs:
       - name: Prepare APK artifacts
         run: |
           set -euo pipefail
+
           mkdir -p dist
 
           find TMessagesProj/build/outputs/apk \
@@ -118,6 +143,7 @@ jobs:
           fi
 
           sha256sum dist/*.apk > dist/SHA256SUMS.txt
+
           ls -lh dist/
 
       - name: Upload Prism APK
